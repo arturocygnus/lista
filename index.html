@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1e1e2e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Lista" />
+  <title>Lista</title>
+  <style>
+    :root {
+      --bg-principal: #1e1e2e;
+      --bg-superficie: #2a2a3c;
+      --bg-input: #313244;
+      --fg-texto: #cdd6f4;
+      --fg-secundario: #a6adc8;
+      --acento-rojo: #f38ba8;
+      --acento-azul: #89b4fa;
+      --acento-verde: #a6e3a1;
+      --acento-ambar: #fab387;
+      --borde: #45475a;
+      --texto-oscuro: #11111b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-principal);
+      color: var(--fg-texto);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .app-card {
+      background-color: var(--bg-superficie);
+      border: 1px solid var(--borde);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 520px;
+      padding: 26px 22px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      text-align: center;
+      margin-bottom: 4px;
+    }
+
+    .subtitulo {
+      text-align: center;
+      color: var(--fg-secundario);
+      font-style: italic;
+      font-size: 0.92rem;
+      margin-bottom: 24px;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--texto-oscuro);
+      transition: opacity 0.15s, transform 0.1s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+      opacity: 0.9;
+    }
+
+    .btn-rojo { background-color: var(--acento-rojo); margin-bottom: 12px; }
+    .btn-azul { background-color: var(--acento-azul); }
+    .btn-verde { background-color: var(--acento-verde); margin-top: 8px; }
+    .btn-ambar {
+      background-color: var(--acento-ambar);
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      width: auto;
+    }
+    .btn-secundario {
+      background-color: var(--bg-input);
+      color: var(--fg-texto);
+      border: 1px solid var(--borde);
+      padding: 10px 14px;
+      font-size: 0.9rem;
+    }
+
+    .fila-sync {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--borde);
+    }
+
+    .vista { display: none; }
+    .vista.activa { display: block; }
+
+    .cabecera-vista {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .cabecera-vista h2 { font-size: 1.15rem; }
+
+    .btn-volver {
+      background: transparent;
+      border: 1px solid var(--borde);
+      color: var(--fg-texto);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="search"],
+    textarea,
+    select {
+      width: 100%;
+      background-color: var(--bg-input);
+      color: var(--fg-texto);
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      padding: 11px 12px;
+      font-size: 0.98rem;
+      margin-bottom: 14px;
+      outline: none;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--acento-azul);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 92px;
+    }
+
+    .lista-enemigos {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 55vh;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .item-enemigo {
+      background-color: var(--bg-input);
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .item-nombre {
+      font-weight: 700;
+      font-size: 1.02rem;
+    }
+
+    .item-badge {
+      font-size: 0.76rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background-color: var(--bg-superficie);
+      color: var(--acento-rojo);
+      border: 1px solid var(--borde);
+      white-space: nowrap;
+    }
+
+    .item-motivo {
+      font-size: 0.92rem;
+      color: var(--fg-texto);
+      margin-bottom: 10px;
+      line-height: 1.35;
+      white-space: pre-wrap;
+    }
+
+    .item-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--fg-secundario);
+    }
+
+    .vacio {
+      text-align: center;
+      color: var(--fg-secundario);
+      padding: 28px 12px;
+      font-size: 0.95rem;
+    }
+
+    /* Aviso flotante de 3 segundos */
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: var(--bg-superficie);
+      color: var(--acento-verde);
+      border: 2px solid var(--acento-verde);
+      padding: 14px 20px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      z-index: 999;
+      text-align: center;
+      max-width: 90vw;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.visible {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="app-card">
+    <!-- Vista Inicio -->
+    <div id="vista-inicio" class="vista activa">
+      <h1>Base de Datos de Agravios</h1>
+      <p class="subtitulo">«Está usted en mi lista»</p>
+
+      <button class="btn btn-rojo" onclick="mostrarVista('vista-form')">
+        ＋ Ingresar nuevo enemigo
+      </button>
+      <button class="btn btn-azul" onclick="abrirConsulta()">
+        📋 Consultar lista de enemigos
+      </button>
+
+      <div class="fila-sync">
+        <button class="btn btn-secundario" onclick="exportarJSON()">
+          ⬇ Exportar JSON
+        </button>
+        <button class="btn btn-secundario" onclick="document.getElementById('input-importar').click()">
+          ⬆ Importar JSON
+        </button>
+        <input type="file" id="input-importar" accept=".json,application/json" style="display:none" onchange="importarJSON(event)" />
+      </div>
+    </div>
+
+    <!-- Vista Formulario -->
+    <div id="vista-form" class="vista">
+      <div class="cabecera-vista">
+        <h2>Nuevo Registro</h2>
+        <button class="btn-volver" onclick="mostrarVista('vista-inicio')">Volver</button>
+      </div>
+
+      <label for="nombre">Nombre del sujeto</label>
+      <input type="text" id="nombre" placeholder="Ej. Wil Wheaton" autocomplete="off" />
+
+      <label for="motivo">Motivo del agravio</label>
+      <textarea id="motivo" placeholder="Describe detalladamente la ofensa..."></textarea>
+
+      <label for="nivel">Nivel de amenaza / rencor</label>
+      <select id="nivel">
+        <option value="Leve (Ignorar)">Leve (Ignorar)</option>
+        <option value="Moderado (Evitar contacto)" selected>Moderado (Evitar contacto)</option>
+        <option value="Alto (Enemigo declarado)">Alto (Enemigo declarado)</option>
+        <option value="Nivel Wil Wheaton">Nivel Wil Wheaton</option>
+      </select>
+
+      <button class="btn btn-verde" onclick="guardarEnemigo()">
+        Guardar en el archivo
+      </button>
+    </div>
+
+    <!-- Vista Consulta -->
+    <div id="vista-lista" class="vista">
+      <div class="cabecera-vista">
+        <h2>Archivo de Enemigos</h2>
+        <button class="btn-volver" onclick="mostrarVista('vista-inicio')">Volver</button>
+      </div>
+
+      <input type="search" id="busqueda" placeholder="🔍 Buscar por nombre, motivo o nivel..." oninput="renderizarLista()" />
+
+      <div id="contenedor-lista" class="lista-enemigos"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "enemigos_sheldon_v1";
+    let toastTimer = null;
+
+    function generarId() {
+      if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+      return "id-" + Date.now() + "-" + Math.random().toString(16).slice(2);
+    }
+
+    function cargarEnemigos() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const datos = raw ? JSON.parse(raw) : [];
+        return Array.isArray(datos) ? datos : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function guardarEnemigos(lista) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(lista, null, 2));
+    }
+
+    function mostrarVista(idVista) {
+      document.querySelectorAll(".vista").forEach(v => v.classList.remove("activa"));
+      document.getElementById(idVista).classList.add("activa");
+    }
+
+    function mostrarAviso(mensaje) {
+      const toast = document.getElementById("toast");
+      toast.textContent = mensaje;
+      toast.classList.add("visible");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("visible");
+      }, 3000);
+    }
+
+    function formatearFecha(fecha = new Date()) {
+      const pad = n => String(n).padStart(2, "0");
+      return `${fecha.getFullYear()}-${pad(fecha.getMonth() + 1)}-${pad(fecha.getDate())} ${pad(fecha.getHours())}:${pad(fecha.getMinutes())}`;
+    }
+
+    function guardarEnemigo() {
+      const nombreEl = document.getElementById("nombre");
+      const motivoEl = document.getElementById("motivo");
+      const nivelEl = document.getElementById("nivel");
+
+      const nombre = nombreEl.value.trim();
+      const motivo = motivoEl.value.trim();
+      const nivel = nivelEl.value;
+
+      if (!nombre || !motivo) {
+        alert("No puedes añadir a alguien a la lista sin un nombre y una justificación documentada.");
+        return;
+      }
+
+      const enemigos = cargarEnemigos();
+      enemigos.push({
+        id: generarId(),
+        nombre,
+        motivo,
+        nivel,
+        fecha: formatearFecha()
+      });
+      guardarEnemigos(enemigos);
+
+      // Limpiar y regresar al inicio automáticamente
+      nombreEl.value = "";
+      motivoEl.value = "";
+      nivelEl.value = "Moderado (Evitar contacto)";
+      mostrarVista("vista-inicio");
+
+      // Aviso de confirmación durante 3 segundos
+      mostrarAviso(`✓ '${nombre}' ha sido añadido permanentemente a la lista.`);
+    }
+
+    function abrirConsulta() {
+      document.getElementById("busqueda").value = "";
+      renderizarLista();
+      mostrarVista("vista-lista");
+    }
+
+    function escaparHTML(texto) {
+      const div = document.createElement("div");
+      div.textContent = texto;
+      return div.innerHTML;
+    }
+
+    function renderizarLista() {
+      const contenedor = document.getElementById("contenedor-lista");
+      const filtro = document.getElementById("busqueda").value.trim().toLowerCase();
+      const enemigos = cargarEnemigos().filter(e => {
+        if (!filtro) return true;
+        return `${e.nombre} ${e.nivel} ${e.motivo}`.toLowerCase().includes(filtro);
+      });
+
+      if (enemigos.length === 0) {
+        contenedor.innerHTML = `<div class="vacio">${filtro ? "No se encontraron coincidencias." : "La lista está vacía.<br>Disfruta de esta inusual paz."}</div>`;
+        return;
+      }
+
+      contenedor.innerHTML = enemigos.map(e => `
+        <div class="item-enemigo">
+          <div class="item-top">
+            <div class="item-nombre">${escaparHTML(e.nombre)}</div>
+            <span class="item-badge">${escaparHTML(e.nivel)}</span>
+          </div>
+          <div class="item-motivo">${escaparHTML(e.motivo)}</div>
+          <div class="item-footer">
+            <span>${escaparHTML(e.fecha || "")}</span>
+            <button class="btn btn-ambar" onclick="indultarEnemigo('${escaparHTML(e.id)}')">🕊️ Indultar</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function indultarEnemigo(id) {
+      const enemigos = cargarEnemigos();
+      const objetivo = enemigos.find(e => e.id === id);
+      if (!objetivo) return;
+
+      const confirmar = confirm(`¿Realmente deseas indultar a '${objetivo.nombre}' y borrarlo del archivo?\n\nEsta acción es irreversible.`);
+      if (!confirmar) return;
+
+      const nuevos = enemigos.filter(e => e.id !== id);
+      guardarEnemigos(nuevos);
+      renderizarLista();
+      mostrarAviso(`🕊️ '${objetivo.nombre}' ha sido retirado de la lista.`);
+    }
+
+    function exportarJSON() {
+      const enemigos = cargarEnemigos();
+      const blob = new Blob([JSON.stringify(enemigos, null, 4)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "enemigos_sheldon.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      mostrarAviso("✓ Archivo enemigos_sheldon.json exportado.");
+    }
+
+    function importarJSON(event) {
+      const archivo = event.target.files[0];
+      if (!archivo) return;
+
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const datos = JSON.parse(e.target.result);
+          if (!Array.isArray(datos)) throw new Error("Formato inválido");
+
+          const normalizados = datos.map(item => ({
+            id: item.id || generarId(),
+            nombre: String(item.nombre || "").trim(),
+            motivo: String(item.motivo || "").trim(),
+            nivel: String(item.nivel || "Moderado (Evitar contacto)"),
+            fecha: String(item.fecha || formatearFecha())
+          })).filter(item => item.nombre && item.motivo);
+
+          guardarEnemigos(normalizados);
+          mostrarAviso(`✓ Se importaron ${normalizados.length} registro(s).`);
+        } catch {
+          alert("El archivo seleccionado no es un JSON válido de Lista.");
+        } finally {
+          event.target.value = "";
+        }
+      };
+      reader.readAsText(archivo);
+    }
+  </script>
+</body>
+</html>
